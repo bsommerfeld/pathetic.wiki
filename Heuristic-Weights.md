@@ -19,6 +19,7 @@
         0.2,  // octileWeight (diagonal movement)
         0.3,  // perpendicularWeight (smoothness)
         0.1   // heightWeight (elevation changes)
+        0.5   // directionalPenatlyWeight (stay on track)
     );
     ```
 
