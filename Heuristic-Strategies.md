@@ -51,4 +51,5 @@ Imagine you want a pathfinder for a wheeled robot that should strongly avoid ram
 
 For highly specialized scenarios, you can create your own class that implements the `IHeuristicStrategy` interface. This gives you complete control over how path costs and heuristics are calculated, allowing you to design a pathfinding behavior tailored precisely to your needs.
 
+---
 * **Next Step: [Neighbor Strategies](Neighbor-Strategies)**
