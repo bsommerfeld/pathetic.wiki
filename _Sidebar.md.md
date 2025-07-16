@@ -21,6 +21,7 @@
 * [Heuristic Strategies](Heuristic-Strategies)
 * [Neighbor Strategies](Neighbor-Strategies)
 * [Environment Context](Environment-Context)
+* [Path Position](Path-Position)
 
 ---
 
