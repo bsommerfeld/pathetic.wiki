@@ -4,6 +4,7 @@
 
 ### Getting Started
 * [Installation](Installation)
+* [Quick Start Guide](Quick-Start-Guide)
 
 ---
 
