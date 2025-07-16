@@ -2,6 +2,8 @@ We recommend using a build tool to add Pathetic to your project. This guide prov
 
 Pathetic is currently hosted on **JitPack**, with future support for Maven Central planned.
 
+---
+
 ## Maven
 
 First, add the JitPack repository to your `pom.xml` if you haven't already:
@@ -32,6 +34,8 @@ Next, add the Pathetic dependencies. **Note:** Remember to replace `VERSION` wit
     </dependency>
 </dependencies>
 ```
+
+---
 
 ## Gradle
 
