@@ -1,69 +1,63 @@
 The `PathfinderInitializer` is an advanced interface for performing complex setup on a `Pathfinder` instance *after* it has been created by the factory but *before* it's returned to your code.
 
-Most use cases are covered by the `PathfinderConfiguration`. You should only need an initializer for highly specialized scenarios.
+While you can call methods like `registerPathfindingHook()` directly on the pathfinder instance you receive, an initializer is useful when the components you need to register are defined abstractly in your configuration and need to be wired up automatically.
 
 ---
 ### When to Use an Initializer
 
 You should consider using a `PathfinderInitializer` when:
 
-* **Wiring Complex Dependencies**: You need to establish a connection between different processors. For example, one processor might need a direct reference to another to share data, which can't be configured through the simple list in `PathfinderConfiguration`.
-* **Registering Listeners**: You want to attach progress listeners or other event-based hooks to the `Pathfinder` instance itself.
-* **Dependency Injection Integration**: You need a hook to allow a dependency injection framework (like Spring or Guice) to inject dependencies into the pathfinder or its components.
+* **Automating Registration**: You want to automatically find and register components (like hooks) that are defined within your `PathfinderConfiguration`.
+* **Wiring Complex Dependencies**: You need to establish a connection between different processors that can't be done in the configuration builder.
+* **Dependency Injection Integration**: You need a hook to allow a DI framework to inject dependencies into the pathfinder or its components.
 
 ---
 
-### Example: Connecting Processors
+### Example: Registering Hooks from Configuration
 
-Imagine you have a `DataCacheProcessor` that collects data during a search and a `LoggingProcessor` that needs to log the cache's statistics when the search is complete. The initializer is the perfect place to give the logger a reference to the cache.
+Imagine you have a `PathfinderHook` for visualizing the search, but for architectural reasons, you want to include it in your list of processors. An initializer can find this special processor and register it correctly as a hook.
 
-First, define your processors:
+First, define your hook and a "holder" processor to contain it:
 
 ```java
-    public class DataCacheProcessor implements NodeCostProcessor {
-        // ... caching logic ...
-        public String getCacheStats() {
-            return "Cache hit rate: 95%";
+    // A hook for visualizing the search process.
+    public class VisualizationHook implements PathfinderHook {
+        @Override
+        public void onPathfindingStep(PathfindingContext context) {
+            // ... logic to draw the current position in the UI ...
         }
     }
 
-    public class LoggingProcessor implements NodeCostProcessor {
-        private DataCacheProcessor cache; // We need to set this
+    // A special processor that just holds a reference to our hook.
+    public class HookHolderProcessor implements NodeValidationProcessor {
+        public final PathfinderHook hook;
 
-        public void setCache(DataCacheProcessor cache) {
-            this.cache = cache;
+        public HookHolderProcessor(PathfinderHook hook) {
+            this.hook = hook;
         }
 
+        // This processor doesn't actually validate anything.
         @Override
-        public void finalizeSearch(SearchContext context) {
-            if (cache != null) {
-                System.out.println("Search complete. " + cache.getCacheStats());
-            }
+        public boolean isValid(NodeEvaluationContext context) {
+            return true;
         }
     }
 ```
 
-Next, create the initializer to connect them:
+Next, create the initializer to find and register the hook:
 
 ```java
-    public class MyCustomInitializer implements PathfinderInitializer {
+    public class HookRegisteringInitializer implements PathfinderInitializer {
         @Override
         public void initialize(Pathfinder pathfinder, PathfinderConfiguration configuration) {
-            // Find the instances of our processors from the configuration
-            DataCacheProcessor cache = configuration.getNodeCostProcessors().stream()
-                .filter(p -> p instanceof DataCacheProcessor)
-                .map(p -> (DataCacheProcessor) p)
-                .findFirst().orElse(null);
-
-            LoggingProcessor logger = configuration.getNodeCostProcessors().stream()
-                .filter(p -> p instanceof LoggingProcessor)
-                .map(p -> (LoggingProcessor) p)
-                .findFirst().orElse(null);
-
-            // If both were found, wire them together
-            if (cache != null && logger != null) {
-                logger.setCache(cache);
-            }
+            // Find any "HookHolderProcessor" in our configuration...
+            configuration.getNodeValidationProcessors().stream()
+                .filter(p -> p instanceof HookHolderProcessor)
+                .map(p -> (HookHolderProcessor) p)
+                .forEach(holder -> {
+                    // ...and register its hook with the pathfinder instance.
+                    pathfinder.registerPathfindingHook(holder.hook);
+                });
         }
     }
 ```
@@ -73,11 +67,9 @@ Finally, you use the factory with both the configuration and the initializer:
 ```java
     PathfinderFactory factory = new AStarPathfinderFactory();
     PathfinderConfiguration config = PathfinderConfiguration.builder()
-        .nodeCostProcessors(List.of(new DataCacheProcessor(), new LoggingProcessor()))
+        .nodeValidationProcessors(List.of(new HookHolderProcessor(new VisualizationHook())))
         .build();
 
-    // The initializer will run automatically during creation
-    Pathfinder pathfinder = factory.createPathfinder(config, new MyCustomInitializer());
+    // The initializer will find the HookHolderProcessor and register the hook automatically.
+    Pathfinder pathfinder = factory.createPathfinder(config, new HookRegisteringInitializer());
 ```
-
-* **Next Step: [Pathfinder Hooks](Pathfinder-Hooks)**
