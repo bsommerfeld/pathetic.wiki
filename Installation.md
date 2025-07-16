@@ -1,5 +1,3 @@
-# Installation
-
 We recommend using a build tool to add Pathetic to your project. This guide provides instructions for **Maven** and **Gradle**.
 
 Pathetic is currently hosted on **JitPack**, with future support for Maven Central planned.
