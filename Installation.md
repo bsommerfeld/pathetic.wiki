@@ -1,5 +1,3 @@
-Installation
-
 # Installation
 
 We recommend using a build tool to add Pathetic to your project. This guide provides instructions for **Maven** and **Gradle**.
