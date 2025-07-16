@@ -8,4 +8,9 @@
 
 ---
 
+### Advanced Usage
+* [Introduction](Introduction)
+
+---
+
 * [Report an Issue](https://github.com/bsommerfeld/pathetic/issues)
