@@ -13,6 +13,8 @@
 * [PathfinderFactory](PathfinderFactory)
 * [PathfinderConfiguration](PathfinderConfiguration)
 * [Processors & Validators](Processors-and-Validators)
+* [NavigationPointProvider & NavigationPoint](NavigationPointProvider-and-NavigationPoint)
+* [PathfinderResult](PathfinderResult)
 
 ---
 
