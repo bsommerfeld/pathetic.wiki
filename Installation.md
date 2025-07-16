@@ -20,13 +20,13 @@ Next, add the Pathetic dependencies. **Note:** Remember to replace `VERSION` wit
 ```maven
 <dependencies>
     <dependency>
-        <groupId>de.bsommerfeld</groupId>
+        <groupId>com.github.bsommerfeld.pathetic</groupId>
         <artifactId>engine</artifactId>
         <version>VERSION</version>
     </dependency>
 
     <dependency>
-        <groupId>de.bsommerfeld</groupId>
+        <groupId>com.github.bsommerfeld.pathetic</groupId>
         <artifactId>api</artifactId>
         <version>VERSION</version>
     </dependency>
@@ -50,7 +50,7 @@ Then, add the dependencies to your module's `build.gradle` file. **Note:** Remem
 ```gradle
 
 dependencies {
-    implementation 'de.bsommerfeld:engine:VERSION'
-    implementation 'de.bsommerfeld:api:VERSION'
+    implementation 'com.github.bsommerfeld.pathetic:engine:VERSION'
+    implementation 'com.github.bsommerfeld.pathetic:api:VERSION'
 }
 ```
