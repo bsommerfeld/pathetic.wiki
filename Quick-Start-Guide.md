@@ -6,6 +6,7 @@ To get started, you'll work with a few core components. This guide covers the ab
 * `Pathfinder` The main object that runs the pathfinding search. 
 * `PathfinderConfiguration` Allows you to tune the pathfinder's behavior.
 * `PathfinderResult` Contains the outcome of the search, including the final path.
+* `PathPosition` Represents a position in a 3D space.
 
 ### Minimal Example
 
@@ -21,10 +22,14 @@ PathfinderConfiguration config = PathfinderConfiguration.builder().build();
 // 3. Create the pathfinder instance
 Pathfinder pathfinder = pathfinderFactory.createPathfinder(config);
 
-// 4. Find a path between your start and end nodes
+// 4. Define the start and end points
+PathPosition pos1 = new PathPosition(1, 2, 3);
+PathPosition pos2 = new PathPosition(2, 3, 4);
+
+// 5. Find a path between your start and end nodes
 CompletionStage<PathfinderResult> pathfindingResult = pathfinder.findPath(pos1, pos2);
 
-// 5. Process the result when it's ready
+// 6. Process the result when it's ready
 pathfindingResult.thenAccept(result -> {
     if (result.successful()) {
         System.out.println("Path found! It has " + result.getPath().size() + " steps.");
