@@ -46,4 +46,5 @@ Pathfinder customPathfinder = aStarFactory.createPathfinder(customConfig);
 
 By using the factory, you can easily swap out `AStarPathfinderFactory` for another implementation (like `DijkstraPathfinderFactory`, if it existed) without changing the rest of your code.
 
+---
 * **Next Step: [PathfinderConfiguration](PathfinderConfiguration)**
