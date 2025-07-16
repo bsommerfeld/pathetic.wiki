@@ -12,11 +12,15 @@
 * [Introduction](Introduction)
 * [PathfinderFactory](PathfinderFactory)
 * [PathfinderConfiguration](PathfinderConfiguration)
+* [Pathfinder](Pathfinder)
+* [Pathfinder Hooks](Pathfinder-Hooks)
+* [Pathfinder Initializer](Pathfinder-Initializer)
+* [PathfinderResult](PathfinderResult)
 * [Processors & Validators](Processors-and-Validators)
 * [NavigationPointProvider & NavigationPoint](NavigationPointProvider-and-NavigationPoint)
-* [PathfinderResult](PathfinderResult)
 * [Heuristic Strategies](Heuristic-Strategies)
 * [Neighbor Strategies](Neighbor-Strategies)
+* [Environment Context](Environment-Context)
 
 ---
 
