@@ -10,6 +10,7 @@
 
 ### Advanced Usage
 * [Introduction](Introduction)
+* [PathfinderFactory](PathfinderFactory)
 
 ---
 
