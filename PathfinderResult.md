@@ -60,3 +60,5 @@ The `Path` interface also includes several powerful utility methods for transfor
 * **`join(otherPath)`**: Appends another path to the end of this one.
 * **`trim(length)`**: Shortens the path to a specific number of steps from the beginning.
 * **`mutatePositions(mutator)`**: Applies a custom transformation to every position in the path.
+
+* **Next Step: [Pathfinder](Pathfinder)**
