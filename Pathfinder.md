@@ -36,4 +36,5 @@ The standard flow for using a `Pathfinder` is:
 4.  Handle the `PathfinderResult` asynchronously when the `CompletionStage` completes.
 5.  (Optional) Call `abort()` from another thread if the search needs to be cancelled prematurely.
 
+---
 * **Next Step: [Environment Context](Environment-Context)**
