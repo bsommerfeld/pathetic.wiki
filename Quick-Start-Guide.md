@@ -8,6 +8,8 @@ To get started, you'll work with a few core components. This guide covers the ab
 * `PathfinderResult` Contains the outcome of the search, including the final path.
 * `PathPosition` Represents a position in a 3D space.
 
+---
+
 ### Minimal Example
 
 The following code shows how to create and run a pathfinder using the A* algorithm. This example assumes you have two points, `pos1` and `pos2`, within a graph that the pathfinder can access.
