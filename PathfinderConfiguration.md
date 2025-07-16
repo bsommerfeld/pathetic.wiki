@@ -1,5 +1,3 @@
-## PathfinderConfiguration 🛠️
-
 The `PathfinderConfiguration` class is the central hub for tuning the pathfinder's behavior. You create an instance using its builder, allowing you to chain together only the settings you wish to change from their defaults.
 
 ```java
