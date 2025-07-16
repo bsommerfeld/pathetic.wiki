@@ -73,3 +73,5 @@ Finally, you use the factory with both the configuration and the initializer:
     // The initializer will find the HookHolderProcessor and register the hook automatically.
     Pathfinder pathfinder = factory.createPathfinder(config, new HookRegisteringInitializer());
 ```
+
+* **Next Step: [Pathfinder Hook](Pathfinder-Hook)**
