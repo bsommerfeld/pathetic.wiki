@@ -103,3 +103,5 @@ Finally, you register your custom processors in the `PathfinderConfiguration`:
         .nodeCostProcessors(List.of(myCostRule))
         .build();
 ```
+
+- **Next Step: [NavigationPointProvider & NavigationPoint](NavigationPointProvider-and-NavigationPoint)
