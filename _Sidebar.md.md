@@ -8,7 +8,7 @@
 
 ---
 
-### Advanced Usage
+### Advanced Pathetic
 * [Introduction](Introduction)
 * [PathfinderFactory](PathfinderFactory)
 
