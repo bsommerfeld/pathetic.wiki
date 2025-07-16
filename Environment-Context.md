@@ -102,4 +102,4 @@ You would then start the search like this:
 ```
 
 ---
-* **Next Step: [Path Position](Path-Position)
+* **Next Step: [Path Position](Path-Position)**
