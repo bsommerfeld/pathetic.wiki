@@ -11,6 +11,7 @@
 ### Advanced Pathetic
 * [Introduction](Introduction)
 * [PathfinderFactory](PathfinderFactory)
+* [PathfinderConfiguration](PathfinderConfiguration)
 
 ---
 
