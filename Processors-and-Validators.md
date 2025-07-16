@@ -104,4 +104,5 @@ Finally, you register your custom processors in the `PathfinderConfiguration`:
         .build();
 ```
 
+---
 - **Next Step: [NavigationPointProvider & NavigationPoint](NavigationPointProvider-and-NavigationPoint)**
