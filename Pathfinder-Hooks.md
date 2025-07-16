@@ -48,12 +48,4 @@ After you create your `Pathfinder` instance, register your hook with it. The hoo
     pathfinder.findPath(start, end);
 ```
 
----
-### Aborting a Search
-
-The `Pathfinder` interface also provides an `abort()` method. Calling this requests all running searches on that specific pathfinder instance to stop. This is a "cooperative" action, meaning the search will terminate as soon as the algorithm checks the abort flag, resulting in a `PathState.ABORTED`.
-
-```java
-    // You can call this from another thread to stop a long-running search.
-    pathfinder.abort();
-```
+* **Next Step: [Pathfinder](Pathfinder)**
