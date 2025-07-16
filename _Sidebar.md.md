@@ -12,6 +12,7 @@
 * [Introduction](Introduction)
 * [PathfinderFactory](PathfinderFactory)
 * [PathfinderConfiguration](PathfinderConfiguration)
+* [Processors & Validators](Processors-and-Validators)
 
 ---
 
