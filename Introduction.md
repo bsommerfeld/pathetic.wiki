@@ -37,4 +37,4 @@ private static CompletionStage<PathfinderResult> findPath(PathPosition start, Pa
 ### Configuration Breakdown
 To understand what's happening here, we'll explore each major component. We will begin with the factory that determines which algorithm to use.
 
-- **Next Step: [AStarPathfinderFactory](AStarPathfinderFactory)**
+- **Next Step: [PathfinderFactory](PathfinderFactory)**
