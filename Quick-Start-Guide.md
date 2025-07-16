@@ -42,5 +42,3 @@ pathfindingResult.thenAccept(result -> {
 ```
 
 This code will already provide you a path between pos1 and pos2.
-
-For a more comprehensive, working example, please see [pathetic-bukkit](https://github.com/bsommerfeld/pathetic-bukkit). The Minecraft implementation of Pathetic.
