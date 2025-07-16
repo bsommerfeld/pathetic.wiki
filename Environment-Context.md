@@ -100,3 +100,6 @@ You would then start the search like this:
     // Pass it to the pathfinder.
     pathfinder.findPath(start, end, currentContext);
 ```
+
+---
+* **Next Step: [Path Position](Path-Position)
