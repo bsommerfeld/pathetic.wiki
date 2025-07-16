@@ -74,4 +74,4 @@ Finally, you use the factory with both the configuration and the initializer:
     Pathfinder pathfinder = factory.createPathfinder(config, new HookRegisteringInitializer());
 ```
 
-* **Next Step: [Pathfinder Hook](Pathfinder-Hook)**
+* **Next Step: [Pathfinder Hooks](Pathfinder-Hooks)**
