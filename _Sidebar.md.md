@@ -15,6 +15,8 @@
 * [Processors & Validators](Processors-and-Validators)
 * [NavigationPointProvider & NavigationPoint](NavigationPointProvider-and-NavigationPoint)
 * [PathfinderResult](PathfinderResult)
+* [HeuristicStrategy](HeuristicStrategy)
+* [NeighborStrategy](NeighborStrategy)
 
 ---
 
