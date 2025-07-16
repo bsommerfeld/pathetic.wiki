@@ -32,3 +32,6 @@ The class provides a rich set of utility methods for common tasks.
 * **Working with Grid Blocks**: Methods like `floor()`, `mid()`, and `isInSameBlock()` make it easy to align positions with the unit grid or check if two points are in the same block.
 
 * **Interpolation**: The `interpolate()` method allows you to find a point at any fraction of the distance between two positions, which is useful for smoothing paths.
+
+---
+* **Next Step: [Heuristic Strategies](Heuristic-Strategies)**
