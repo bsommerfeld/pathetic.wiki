@@ -17,7 +17,6 @@ private static Pathfinder constructPathfinder() {
             .maxIterations(1_000_000)
             .maxLength(200)
             .heuristicWeights(HeuristicWeights.create(0.5, 1, 0.7, 0.3))
-            .negativeCostsAllowed(false)
             .neighborStrategy(NeighborStrategies.DIAGONAL_3D)
             .heuristicStrategy(HeuristicStrategies.SQUARED)
             .nodeCostProcessors(List.of(new BasicCostProcessor()))
