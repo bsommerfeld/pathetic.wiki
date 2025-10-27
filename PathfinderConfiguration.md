@@ -7,7 +7,6 @@ The `PathfinderConfiguration` class is the central hub for tuning the pathfinder
             .maxIterations(1_000_000)
             .maxLength(200)
             .heuristicWeights(HeuristicWeights.create(0.5, 1, 0.7, 0.3))
-            .negativeCostsAllowed(false)
             .neighborStrategy(NeighborStrategies.DIAGONAL_3D)
             .heuristicStrategy(HeuristicStrategies.SQUARED)
             .nodeCostProcessors(List.of(new BasicCostProcessor()))
@@ -55,10 +54,6 @@ These settings directly influence how the pathfinding algorithm calculates the p
 * **`heuristicWeights(HeuristicWeights)`**
     Applies weights to different factors within the heuristic calculation, allowing you to express preferences (e.g., prefer flatter terrain over shorter distances).
     * **Default**: `HeuristicWeights.DEFAULT_WEIGHTS`
-
-* **`negativeCostsAllowed(boolean)`**
-    If `true`, allows nodes to have negative costs, which can represent rewards or preferences. **Note:** This can break the optimality guarantees of algorithms like A*.
-    * **Default**: `false`
 
 ---
 
