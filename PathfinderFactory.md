@@ -35,13 +35,13 @@ Pathfinder defaultPathfinder = aStarFactory.createPathfinder();
 // 3. Or, create a pathfinder with a custom configuration for advanced control.
 PathfinderConfiguration customConfig = PathfinderConfiguration.builder()
         .maxLength(500)
-        .neighborStrategy(NeighborStrategies.MANHATTAN)
+        .neighborStrategy(NeighborStrategies.VERTICAL_AND_HORIZONTAL)
         .build();
 
 Pathfinder customPathfinder = aStarFactory.createPathfinder(customConfig);
 
-// Now you can use either pathfinder instance to find paths.
-// customPathfinder.findPath(start, end);
+// Now you can use the pathfinder instance to find paths.
+// e.g. customPathfinder.findPath(start, end);
 ```
 
 By using the factory, you can easily swap out `AStarPathfinderFactory` for another implementation (like `DijkstraPathfinderFactory`, if it existed) without changing the rest of your code.
