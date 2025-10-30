@@ -1,36 +1,25 @@
-We recommend using a build tool to add Pathetic to your project. This guide provides instructions for **Maven** and **Gradle**.
+[![Maven Central](https://img.shields.io/maven-central/v/de.bsommerfeld.pathetic/api.svg?label=Maven%20Central)](https://central.sonatype.com/search?q=de.bsommerfeld.pathetic)
 
-Pathetic is currently hosted on **JitPack**, with future support for Maven Central planned.
+We recommend using a build tool to add Pathetic to your project. This guide provides instructions for Maven and Gradle.
+Pathetic is now officially published to Maven Central (since version `5.4.0`).
 
 ---
 
 ## Maven
 
-First, add the JitPack repository to your `pom.xml` if you haven't already:
-
-```maven
-<repositories>
-    <repository>
-        <id>jitpack.io</id>
-        <url>https://jitpack.io</url>
-    </repository>
-</repositories>
-```
-
-Next, add the Pathetic dependencies. **Note:** Remember to replace `VERSION` with the latest release tag.
+Add the dependencies directly to your `pom.xml`. No additional repositories are required — Maven Central is included by default.
 
 ```maven
 <dependencies>
     <dependency>
-        <groupId>com.github.bsommerfeld.pathetic</groupId>
+        <groupId>de.bsommerfeld.pathetic</groupId>
         <artifactId>engine</artifactId>
-        <version>VERSION</version>
+        <version>5.4.0</version>
     </dependency>
-
     <dependency>
-        <groupId>com.github.bsommerfeld.pathetic</groupId>
+        <groupId>de.bsommerfeld.pathetic</groupId>
         <artifactId>api</artifactId>
-        <version>VERSION</version>
+        <version>5.4.0</version>
     </dependency>
 </dependencies>
 ```
@@ -39,22 +28,23 @@ Next, add the Pathetic dependencies. **Note:** Remember to replace `VERSION` wit
 
 ## Gradle
 
-Add the JitPack reppository to your root `build.gradle` file:
+Add the dependencies to your module's `build.gradle` (Groovy DSL):
 
 ```gradle
-allprojects {
-    repositories {
-        maven { url 'https://jitpack.io' }
-    }
-}
-```
-
-Then, add the dependencies to your module's `build.gradle` file. **Note:** Remember to replace `VERSION` with the latest release tag.
-
-```gradle
-
 dependencies {
-    implementation 'com.github.bsommerfeld.pathetic:engine:VERSION'
-    implementation 'com.github.bsommerfeld.pathetic:api:VERSION'
+    implementation 'de.bsommerfeld.pathetic:engine:5.4.0'
+    implementation 'de.bsommerfeld.pathetic:api:5.4.0'
 }
 ```
+
+Or with Kotlin DSL (`build.gradle.kts`):
+
+```kotlin
+dependencies {
+    implementation("de.bsommerfeld.pathetic:engine:5.4.0")
+    implementation("de.bsommerfeld.pathetic:api:5.4.0")
+}
+```
+
+> [!TIP]
+> Use `5.4.0` or check [Maven Central](https://central.sonatype.com/search?q=de.bsommerfeld.pathetic) for the latest version.
