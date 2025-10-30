@@ -9,7 +9,7 @@ Pathetic is now officially published to Maven Central (since version `5.4.0`).
 
 Add the dependencies directly to your `pom.xml`. No additional repositories are required — Maven Central is included by default.
 
-```maven
+```xml
 <dependencies>
     <dependency>
         <groupId>de.bsommerfeld.pathetic</groupId>
