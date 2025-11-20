@@ -30,7 +30,8 @@ if (a.equals(b)) {
 }
 ```
 
-[!IMPORTANT] If you put a and b into a HashSet or HashMap, they will collide. This is intentional. If you need exact equality, compare the double values manually.
+> [!WARNING]
+> If you put a and b into a HashSet or HashMap, they will collide. This is intentional. If you need exact equality, compare the double values manually.
 
 #### The Toolbelt
 
