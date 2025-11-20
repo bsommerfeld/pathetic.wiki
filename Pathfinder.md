@@ -1,40 +1,51 @@
-The `Pathfinder` is the central interface you'll use to execute a search. You get an instance of a `Pathfinder` from a `PathfinderFactory`, and it comes pre-configured with all the strategies, providers, and processors you've defined.
+The Pathfinder is the workhorse. You built it in the factory, gave it a brain (Configuration), and now you use this interface to tell it where to go.
+
+It is thread-safe (mostly), non-blocking (if you listened to us and enabled async), and ready to run.
 
 ---
 ### Executing a Search
 
-The primary action of the `Pathfinder` is to find a path between two points.
+The main event.
 
-* **`findPath(start, target)`**: This is the main method you will call. It kicks off the search process.
-* **Dynamic Context**: For searches that require temporary or request-specific data, you can use the overload that accepts an `EnvironmentContext`.
+- `findPath(start, target)` Calculates the path. If you configured async, this returns immediately and computes in the background.
+
+- `findPath(start, target, context)` **The Overload.** Use this if your NavigationPointProvider needs runtime data (like "Which team is this unit on?" or "Is the door locked for this specific player?").
 
 ```java
-    // Example of starting a search
-    CompletionStage<PathfinderResult> resultFuture = pathfinder.findPath(startPos, endPos, myDynamicContext);
+// Fire and forget
+CompletionStage<PathfinderResult> future = pathfinder.findPath(start, target, myContext);
 
-    resultFuture.thenAccept(result -> {
-        // ... handle the result ...
-    });
+future.thenAccept(result -> {
+    // This runs when the math is done.
+    if (result.successful()) {
+        moveEntity(result.getPath());
+    }
+});
 ```
 
 ---
-### Controlling the Search
+### Controlling the Chaos
 
-The `Pathfinder` interface also provides methods to manage and observe the search process.
+Sometimes you need to stop the car or see what the driver is doing.
 
-* **`registerPathfindingHook(hook)`**: Attaches a listener that is called on every single step of the algorithm. This is useful for visualizing the search or reporting progress. For details, see **[Pathfinder Hooks](Pathfinder-Hooks)**.
+* `registerPathfindingHook(hook)`: **The Spy.** Attaches a listener that triggers on every single step of the algorithm.
+  * Use case: Drawing debug particles in-game to visualize the search.
+  * Warning: This slows things down. Don't leave it on in production unless you hate performance.
 
-* **`abort()`**: Requests all currently running searches on this pathfinder instance to stop. The abortion is cooperative, meaning the search will end as soon as the algorithm's main loop checks the abort flag.
-
----
-### Typical Lifecycle
-
-The standard flow for using a `Pathfinder` is:
-1.  Create a `Pathfinder` instance using a `PathfinderFactory`.
-2.  (Optional) Register any `PathfinderHook`s to observe the process.
-3.  Call `findPath(...)` to begin the search.
-4.  Handle the `PathfinderResult` asynchronously when the `CompletionStage` completes.
-5.  (Optional) Call `abort()` from another thread if the search needs to be cancelled prematurely.
+* `abort()`: **The Kill Switch.** Requests ALL currently running searches on this Pathfinder instance to stop immediately.
+  * Note: This is cooperative. The threads will stop as soon as they finish their current node
 
 ---
-* **Next Step: [Environment Context](Environment-Context)**
+### Lifecycle
+
+How to use this class without hurting yourself:
+
+1. Build it: Get an instance from the PathfinderFactory. Keep this instance; don't create a new one for every path.
+
+2. Hook it (Optional): Register debug hooks if you are testing.
+
+3. Fire it: Call findPath(...).
+
+4. Wait for it: Handle the PathfinderResult in the callback.
+
+5. Kill it (Optional): Call abort() if the server is shutting down or the plugin is reloading.
