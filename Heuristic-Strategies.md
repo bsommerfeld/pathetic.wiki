@@ -1,55 +1,72 @@
-The heuristic is the "educated guess" that allows the A* algorithm to find paths intelligently and efficiently. In Pathetic, the **`IHeuristicStrategy`** interface controls this logic. It defines how the pathfinder estimates the remaining distance to the goal (the H-cost) and calculates the true cost of moving between nodes (the G-cost).
+A* works by guessing. It looks at a node and asks: *"How far am I probably from the target?"*
 
-You can change the pathfinder's core behavior by selecting a different strategy and tuning it with custom weights.
+The **Heuristic** is the math behind that guess. If the guess is bad, your NPC walks like it's drunk. If the guess is good, it looks intelligent.
 
----
-
-### Choosing a Built-in Strategy
-
-Pathetic provides two built-in strategies via the `HeuristicStrategies` class. You select one in the `PathfinderConfiguration`.
-
-#### `HeuristicStrategies.LINEAR`
-This strategy calculates true linear distances.
-* **Best for**: Generating the most natural and direct-looking paths.
-* **Trade-off**: Can be slightly slower due to the math involved (square roots). It is the recommended default for most applications.
-
-#### `HeuristicStrategies.SQUARED`
-This strategy uses squared distances to avoid computationally expensive square root operations.
-* **Best for**: Performance-critical situations where path quality is secondary to speed.
-* **Trade-off**: It heavily penalizes longer distances, which can sometimes result in less intuitive or direct paths compared to the `LINEAR` strategy.
+The IHeuristicStrategy interface controls this logic. You probably don't need to touch this, but if you do, here is how to mess with the algorithm's brain.
 
 ---
 
-### Tuning with `HeuristicWeights`
+### The Strategies (The Formula)
 
-Once you've chosen a strategy, you can fine-tune its behavior using `HeuristicWeights`. The heuristic value is a weighted sum of four different distance calculations. By changing the weights, you change what the pathfinder prioritizes.
+HeuristicStrategies.LINEAR **(The Standard)**
 
-* **`manhattanWeight`**: Influences the preference for grid-like movement along the primary axes.
-* **`octileWeight`**: Influences the preference for diagonal movement.
-* **`heightWeight`**: Penalizes changes in elevation (the Y-axis). A higher value makes the pathfinder prefer flatter routes.
-* **`perpendicularWeight`**: Penalizes nodes that stray far from the direct straight line between the start and target points.
+Calculates the actual Euclidean distance.
 
-#### Example
+- Pros: The paths look natural and correct.
 
-Imagine you want a pathfinder for a wheeled robot that should strongly avoid ramps and prefer direct routes. You could use weights like this:
+- Cons: Uses Math.sqrt(), which is computationally expensive.
+
+- Verdict: Use this. Unless you are running your server on a toaster, the performance difference is negligible.
+
+HeuristicStrategies.SQUARED **(The Speed Demon)**
+
+Calculates distances using squared values to avoid the square-root operation.
+
+- Pros: Faster.
+
+- Cons: It punishes long distances disproportionately. The path might look slightly "afraid" of open spaces.
+
+- Verdict: Use this only if you are profiling and desperate for that last 1% of CPU.
+
+---
+
+### The Weights (The Personality)
+
+You can fine-tune the behavior using HeuristicWeights. This changes what the pathfinder cares about.
+
+- manhattanWeight / octileWeight Controls the preference for grid-aligned vs. diagonal movement.
+
+- heightWeight The Cardio Factor. How much does the entity hate climbing?
+
+  - High Value: The path will go around a mountain.
+
+  - Low Value: The path will go straight over the peak.
+
+- perpendicularWeight The Tie-Breaker. This is the secret sauce. In a grid, there are often 100 ways to walk from A to B with the exact same length (zig-zag vs. L-shape). This weight forces the pathfinder to stick to the "ideal line", making movement look robotic and precise rather than random and wobbly.
+
+#### Example: The "Lazy Robot"
+
+Imagine a wheeled robot that hates ramps (height) and wants to drive in straight lines (perpendicular), but doesn't care about diagonals.
 
 ```java
-    // Create a custom set of weights.
-    // We don't care about Manhattan/Octile, but heavily penalize height changes
-    // and straying from the direct path.
-    HeuristicWeights customWeights = HeuristicWeights.create(0.0, 0.0, 5.0, 1.5);
+// 1. Create the bias
+HeuristicWeights weights = HeuristicWeights.create(
+    0.0,  // Manhattan (Don't care)
+    0.0,  // Octile (Don't care)
+    5.0,  // Height: I HATE climbing. Go around.
+    2.0   // Perpendicular: Stay on the line!
+);
 
-    // Apply it to the configuration.
-    PathfinderConfiguration config = PathfinderConfiguration.builder()
-            .heuristicStrategy(HeuristicStrategies.LINEAR)
-            .heuristicWeights(customWeights)
-            .build();
+// 2. Inject it
+PathfinderConfiguration config = PathfinderConfiguration.builder()
+    .heuristicStrategy(HeuristicStrategies.LINEAR)
+    .heuristicWeights(weights)
+    .build();
 ```
 
 ---
-### Creating a Custom Strategy (Advanced)
+### Custom Strategies (Advanced)
 
-For highly specialized scenarios, you can create your own class that implements the `IHeuristicStrategy` interface. This gives you complete control over how path costs and heuristics are calculated, allowing you to design a pathfinding behavior tailored precisely to your needs.
+If you think you are smarter than Euclidean geometry, you can implement IHeuristicStrategy yourself. This gives you raw control over G-Cost (Movement) and H-Cost (Estimation).
 
----
-* **Next Step: [Neighbor Strategies](Neighbor-Strategies)**
+Warning: If your heuristic is "inadmissible" (overestimates the cost), A* is no longer guaranteed to find the shortest path. You have been warned.
