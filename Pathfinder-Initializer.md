@@ -1,77 +1,87 @@
-The `PathfinderInitializer` is an advanced interface for performing complex setup on a `Pathfinder` instance *after* it has been created by the factory but *before* it's returned to your code.
+This is an interface for executing logic in the limbo state: After the Factory creates the Pathfinder, but before it hands it to you.
 
-While you can call methods like `registerPathfindingHook()` directly on the pathfinder instance you receive, an initializer is useful when the components you need to register are defined abstractly in your configuration and need to be wired up automatically.
-
----
-### When to Use an Initializer
-
-You should consider using a `PathfinderInitializer` when:
-
-* **Automating Registration**: You want to automatically find and register components (like hooks) that are defined within your `PathfinderConfiguration`.
-* **Wiring Complex Dependencies**: You need to establish a connection between different processors that can't be done in the configuration builder.
-* **Dependency Injection Integration**: You need a hook to allow a DI framework to inject dependencies into the pathfinder or its components.
+It allows you to wire up internal components that are too complex for the standard Configuration Builder.
 
 ---
+### When to use this
 
-### Example: Registering Hooks from Configuration
+- Dependency Injection: You need to inject services into your processors after creation.
 
-Imagine you have a `PathfinderHook` for visualizing the search, but for architectural reasons, you want to include it in your list of processors. An initializer can find this special processor and register it correctly as a hook.
+- Auto-Discovery: You want to scan your configuration and automatically register Listeners or Hooks based on what processors are present.
 
-First, define your hook and a "holder" processor to contain it:
+- Complex Wiring: You need Component A to know about Component B, but both are created dynamically.
+
+---
+
+### The "Trojan Horse" Example
+
+Scenario: You want to configure a PathfinderHook (Visualization) purely through the PathfinderConfiguration object, so your architecture remains clean.
+
+Since the Config only accepts Processors, we wrap the Hook inside a dummy processor (The Trojan Horse), and use the Initializer to unpack it and register it.
+
+### 1. The Smuggler
+
+Create a processor that does nothing but hold your Hook.
 
 ```java
-    // A hook for visualizing the search process.
-    public class VisualizationHook implements PathfinderHook {
-        @Override
-        public void onPathfindingStep(PathfindingContext context) {
-            // ... logic to draw the current position in the UI ...
-        }
+// The actual hook
+public class VisualizationHook implements PathfinderHook {
+    @Override
+    public void onPathfindingStep(PathfindingContext context) {
+        // Draw particles, log output, etc.
+    }
+}
+
+// The Trojan Horse
+public class HookHolderProcessor implements NodeValidationProcessor {
+    public final PathfinderHook hook;
+
+    public HookHolderProcessor(PathfinderHook hook) {
+        this.hook = hook;
     }
 
-    // A special processor that just holds a reference to our hook.
-    public class HookHolderProcessor implements NodeValidationProcessor {
-        public final PathfinderHook hook;
-
-        public HookHolderProcessor(PathfinderHook hook) {
-            this.hook = hook;
-        }
-
-        // This processor doesn't actually validate anything.
-        @Override
-        public boolean isValid(NodeEvaluationContext context) {
-            return true;
-        }
+    @Override
+    public boolean isValid(NodeEvaluationContext context) {
+        // Pass through. We aren't here to validate, we are here to smuggle.
+        return true;
     }
+}
 ```
 
-Next, create the initializer to find and register the hook:
+### 2. The Unpacker (Initializer)
+
+The Initializer scans the config, finds the horse, and lets the soldiers out.
 
 ```java
-    public class HookRegisteringInitializer implements PathfinderInitializer {
-        @Override
-        public void initialize(Pathfinder pathfinder, PathfinderConfiguration configuration) {
-            // Find any "HookHolderProcessor" in our configuration...
-            configuration.getNodeValidationProcessors().stream()
-                .filter(p -> p instanceof HookHolderProcessor)
-                .map(p -> (HookHolderProcessor) p)
-                .forEach(holder -> {
-                    // ...and register its hook with the pathfinder instance.
-                    pathfinder.registerPathfindingHook(holder.hook);
-                });
-        }
+public class HookRegisteringInitializer implements PathfinderInitializer {
+    @Override
+    public void initialize(Pathfinder pathfinder, PathfinderConfiguration configuration) {
+        // Scan for the Trojan Horse
+        configuration.getNodeValidationProcessors().stream()
+            .filter(p -> p instanceof HookHolderProcessor)
+            .map(p -> (HookHolderProcessor) p)
+            .forEach(holder -> {
+                // Register the hook properly
+                pathfinder.registerPathfindingHook(holder.hook);
+            });
     }
+}
 ```
 
-Finally, you use the factory with both the configuration and the initializer:
+### 3. Execution
+
+Wire it all together.
 
 ```java
-    PathfinderFactory factory = new AStarPathfinderFactory();
-    PathfinderConfiguration config = PathfinderConfiguration.builder()
-        .nodeValidationProcessors(List.of(new HookHolderProcessor(new VisualizationHook())))
-        .build();
+PathfinderFactory factory = new AStarPathfinderFactory();
 
-    // The initializer will find the HookHolderProcessor and register the hook automatically.
-    Pathfinder pathfinder = factory.createPathfinder(config, new HookRegisteringInitializer());
+// Pack the horse
+PathfinderConfiguration config = PathfinderConfiguration.builder()
+    .nodeValidationProcessors(List.of(new HookHolderProcessor(new VisualizationHook())))
+    .build();
+
+// The factory runs the Initializer automatically before returning
+Pathfinder pathfinder = factory.createPathfinder(config, new HookRegisteringInitializer());
 ```
 
 * **Next Step: [Pathfinder Hooks](Pathfinder-Hooks)**
