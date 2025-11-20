@@ -48,7 +48,7 @@ We broke the components down so you can read only what you broke.
 
 - Heuristics – Math that guesses the distance. Tweak this if your paths look drunk.
 
-- ProcessorsThe logic pipeline. Add costs (mud is slow) or validation (lava is bad).
+- Processors - The logic pipeline. Add costs (mud is slow) or validation (lava is bad).
 
 - Neighbor Strategies – Defines how entities move (Manhattan vs. Diagonal).
 
