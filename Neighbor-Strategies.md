@@ -1,51 +1,76 @@
-A **Neighbor Strategy** defines the pathfinder's fundamental "move set." It provides a list of vectors that the algorithm uses to check for adjacent, reachable nodes from its current position. By changing the strategy, you control how an entity can move through your 3D world.
+This defines how an entity moves.
+
+A* works by expanding "neighbors". The Neighbor Strategy tells the pathfinder which nodes are considered neighbors. Do you walk like a rook (Cardinal)? Like a queen (Diagonal)? Or do you teleport 5 blocks at a time?
 
 ---
 ### Built-in Strategies
 
-Pathetic provides common strategies in the `NeighborStrategies` class.
+We included the two most common ones so you don't have to write vector math.
 
-#### `VERTICAL_AND_HORIZONTAL`
-This strategy only allows movement along the primary axes (6 directions). It's also known as Manhattan or cardinal movement.
-* **Best for**: Strict grid-based worlds where diagonal movement is forbidden.
+- VERTICAL_AND_HORIZONTAL **(The Rook)**
 
-#### `DIAGONAL_3D`
-This strategy allows movement to any of the 26 surrounding nodes in a 3x3x3 cube.
-* **Best for**: Entities that can move freely in any direction, including all diagonals.
+  - Movement: 6 Directions (Up, Down, North, South, East, West).
+
+  - Use Case: Old-school RPGs, pipes, or entities that can't cut corners.
+
+  - Math: Manhattan distance.
+
+- DIAGONAL_3D **(God Mode)**
+
+  - Movement: 26 Directions. Connects to every single block touching the current one (corners and edges included).
+
+  - Use Case: Spectator cameras, flying entities, swimming.
+
+  - Warning: Checks 26 nodes per step instead of 6. Slightly heavier on the CPU, but finds smoother paths.
 
 ---
-### Creating a Custom Strategy
+### Custom Strategies (Do it yourself)
 
-Since `INeighborStrategy` is a `@FunctionalInterface`, you can easily define a custom move set with a lambda expression. The magnitude (or length) of the vectors you provide controls the "step size" of the pathfinder, which affects path density. Using values greater than `1.0` creates a low-density path by taking larger leaps, which is faster for long distances but may miss narrow passages. Conversely, using values less than `1.0` creates a high-density, high-precision path suitable for sub-grid movement, but at a higher performance cost.
+INeighborStrategy is a functional interface. It just wants a list of PathVector offsets. You can define anything here. Knight jumps (Chess)? Teleportation? 2D-only movement?
 
-#### Example
+#### Example: The "Tank" (Flat Plane)
 
-This strategy is for a ground-based robot that can move diagonally on a flat plane (X and Z axes) but cannot change its elevation (Y-axis).
+A tank drives on the ground (X/Z) and can cut corners (Diagonal), but it can't fly (Y).
 
 ```java
-    // A custom strategy for 2D diagonal movement on a flat plane.
-    INeighborStrategy flatDiagonalStrategy = () -> List.of(
-        new PathVector(1, 0, 0), new PathVector(-1, 0, 0),
-        new PathVector(0, 0, 1), new PathVector(0, 0, -1),
-        new PathVector(1, 0, 1), new PathVector(-1, 0, -1),
-        new PathVector(1, 0, -1), new PathVector(-1, 0, 1)
-    );
+// No class needed. Just a lambda.
+INeighborStrategy flatDiagonalStrategy = () -> List.of(
+    // Cardinal
+    new PathVector(1, 0, 0), new PathVector(-1, 0, 0),
+    new PathVector(0, 0, 1), new PathVector(0, 0, -1),
+    // Diagonals
+    new PathVector(1, 0, 1), new PathVector(-1, 0, -1),
+    new PathVector(1, 0, -1), new PathVector(-1, 0, 1)
+);
 ```
 ---
-### Configuring the Strategy
+### Hack: Path Density (Step Size)
 
-You apply your chosen strategy in the `PathfinderConfiguration`:
+Here is a pro-tip: **The vectors don't have to be length 1.0.**
+
+- High Precision (< 1.0): Use vectors like 0.5. The pathfinder will check sub-grid positions.
+
+  - Result: Extremely smooth, high-resolution paths.
+
+  - Cost: Heavy performance hit (more steps to cover the same distance).
+
+- Low Density (> 1.0): Use vectors like 5.0. The pathfinder "jumps" 5 blocks at a time.
+
+  - Result: Lightning-fast long-distance searches.
+
+  - Risk: Might jump over a thin wall or miss a narrow door.
+
+---
+
+### Configuration
+
+Plug it in.
 
 ```java
-    // Select a built-in strategy.
-    PathfinderConfiguration config = PathfinderConfiguration.builder()
-        .neighborStrategy(NeighborStrategies.DIAGONAL_3D)
-        .build();
-
-    // Or use your custom strategy.
-    PathfinderConfiguration customConfig = PathfinderConfiguration.builder()
-        .neighborStrategy(flatDiagonalStrategy)
-        .build();
+PathfinderConfiguration config = PathfinderConfiguration.builder()
+    // Built-in
+    .neighborStrategy(NeighborStrategies.DIAGONAL_3D)
+    // OR Custom
+    .neighborStrategy(flatDiagonalStrategy)
+    .build();
 ```
-
-* **Next Step: [Pathfinder Initializer](Pathfinder-Initializer)**
