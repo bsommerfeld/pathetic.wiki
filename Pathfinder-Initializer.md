@@ -83,5 +83,3 @@ PathfinderConfiguration config = PathfinderConfiguration.builder()
 // The factory runs the Initializer automatically before returning
 Pathfinder pathfinder = factory.createPathfinder(config, new HookRegisteringInitializer());
 ```
-
-* **Next Step: [Pathfinder Hooks](Pathfinder-Hooks)**
