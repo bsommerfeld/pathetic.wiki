@@ -4,7 +4,7 @@
 
 ### Getting Started
 * [Installation](Installation)
-* [Quick Start Guide](Getting-Started-(The-Hello-World))
+* [Quick Start Guide](Getting-Started-(The-"Hello-World"))
 
 ---
 
