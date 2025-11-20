@@ -16,6 +16,7 @@
 * [Pathfinder Hooks](Pathfinder-Hooks)
 * [Pathfinder Initializer](Pathfinder-Initializer)
 * [PathfinderResult](PathfinderResult)
+* [Path Manipulation](Path-Manipulation)
 * [Processors & Validators](Processors-and-Validators)
 * [NavigationPointProvider & NavigationPoint](NavigationPointProvider-and-NavigationPoint)
 * [Heuristic Strategies](Heuristic-Strategies)
