@@ -1,37 +1,47 @@
-The `PathPosition` class is the fundamental data object for location in the Pathetic library. It represents a specific point in 3D space using `double` coordinates, which allows for sub-grid precision.
+It’s X, Y, Z. Stored as double. It represents a precise location in the world.
+
+However, because this library is built for Voxel/Grid worlds, this class behaves differently than a standard Vector3D you might know from Unity or Unreal.
 
 ---
-### Key Concepts
+### Immutability (Don't Touch)
 
-Understanding two key design principles is essential for using `PathPosition` effectively.
+PathPosition is immutable. Once created, it cannot be changed. This makes it thread-safe by default.
 
-#### Immutability
-A `PathPosition` object is **immutable**. Methods that appear to modify it, such as `add()`, `subtract()`, or `setX()`, do not change the original object. Instead, they always create and return a **new** `PathPosition` instance with the updated values.
+- Mistake: pos.add(1, 0, 0); (Does nothing to pos)
+
+- Correct: pos = pos.add(1, 0, 0); (Replaces pos with the new result)
+
+If you are wondering why your entity isn't moving, check if you ignored the return value.
+
+---
+
+#### The Equality Trap (Read This!) ⚠️
+This is the most important part of this page.
+
+To optimize for grid-based pathfinding, equals() and hashCode() rely on Integer (Floored) Coordinates. The library considers any point inside the same 1x1x1 block to be the "same" position.
 
 ```java
-    PathPosition initialPos = new PathPosition(10, 20, 30);
-    PathPosition newPos = initialPos.add(0, 5, 0); // initialPos is still (10, 20, 30)
+PathPosition a = new PathPosition(10.1, 20.5, 30.9);
+PathPosition b = new PathPosition(10.9, 20.1, 30.1);
 
-    // newPos is now (10, 25, 30)
+// THIS RETURNS TRUE
+if (a.equals(b)) {
+    System.out.println("They are in the same block!");
+}
 ```
 
-#### Equality (`equals` and `hashCode`)
-Two `PathPosition` objects are considered **equal** if they are within the same **1x1x1 unit block**. The `equals()` and `hashCode()` methods are based on the *floored* integer coordinates (`getFlooredX()`, etc.), not the exact double values.
+[!WARNING] If you put a and b into a HashSet or HashMap, they will collide. This is intentional. If you need exact equality, compare the double values manually.
 
-This means `new PathPosition(10.2, 20.8, 30.5)` is considered equal to `new PathPosition(10.9, 20.1, 30.9)`. This is important when using positions as keys in a `HashMap` or elements in a `HashSet`.
+#### The Toolbelt
 
----
-### Common Operations
+We included the math so you don't have to import another library.
 
-The class provides a rich set of utility methods for common tasks.
+- distance(other): True Euclidean distance. Slow (Square root).
 
-* **Calculating Distances**: The class provides several methods for calculating distance, each with a different use case. Use `distance()` for true Euclidean distance, `distanceSquared()` for fast comparisons without a costly square root, and `manhattanDistance()` or `octileDistance()` for grid-based heuristic calculations.
+- distanceSquared(other): Fast distance. Use this for comparisons (if distSq < 25 is faster than if dist < 5).
 
-* **Vector Math**: You can perform simple vector arithmetic using the `add()` and `subtract()` methods. You can also convert a position to and from a `PathVector` using `toVector()` to perform more complex operations.
+- manhattanDistance(other): Grid distance (Taxicab geometry).
 
-* **Working with Grid Blocks**: Methods like `floor()`, `mid()`, and `isInSameBlock()` make it easy to align positions with the unit grid or check if two points are in the same block.
+- floor() / mid(): Snaps the double coordinates to the corner or center of the block. Essential for centering entities after a path is found.
 
-* **Interpolation**: The `interpolate()` method allows you to find a point at any fraction of the distance between two positions, which is useful for smoothing paths.
-
----
-* **Next Step: [Heuristic Strategies](Heuristic-Strategies)**
+- interpolate(other, fraction): Returns a point X% of the way to the target.
