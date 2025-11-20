@@ -1,95 +1,97 @@
-The `PathfinderConfiguration` class is the central hub for tuning the pathfinder's behavior. You create an instance using its builder, allowing you to chain together only the settings you wish to change from their defaults.
+This is the control panel.
+
+Pathetic comes with sensible defaults optimized for standard Minecraft-like environments. However, if you want to squeeze out every microsecond or support weird movement types, use the PathfinderConfiguration builder.
 
 ```java
-    PathfinderConfiguration pathfinderConfiguration = PathfinderConfiguration.builder()
-            .async(true)
-            .fallback(true)
-            .maxIterations(1_000_000)
-            .maxLength(200)
-            .heuristicWeights(HeuristicWeights.create(0.5, 1, 0.7, 0.3))
-            .neighborStrategy(NeighborStrategies.DIAGONAL_3D)
-            .heuristicStrategy(HeuristicStrategies.SQUARED)
-            .nodeCostProcessors(List.of(new BasicCostProcessor()))
-            .nodeValidationProcessors(List.of(Validators.not(new BasicValidator())))
-            .provider(new NavigationPointProviderImpl())
-            .build();
+PathfinderConfiguration config = PathfinderConfiguration.builder()
+        // Threading & Safety
+        .async(true)
+        .fallback(true)
+        .maxIterations(50_000)
+        .maxLength(200)
+        
+        // Physics & Math
+        .neighborStrategy(NeighborStrategies.DIAGONAL_3D)
+        .heuristicStrategy(HeuristicStrategies.SQUARED)
+        .heuristicWeights(HeuristicWeights.create(0.5, 1, 0.7, 0.3))
+        
+        // Logic
+        .provider(new NavigationPointProviderImpl())
+        .nodeCostProcessors(List.of(new BasicCostProcessor()))
+        .nodeValidationProcessors(List.of(Validators.not(new BasicValidator())))
+        .build();
 ```
 
 ---
 
-### Performance & Safety
-
-These options control the execution and resource limits of the pathfinding process.
+### Safety & Sanity
+Control how hard the engine works before it gives up.
 
 * **`maxIterations(int)`**
-    A safeguard to prevent excessively long or infinite searches. The pathfinder will stop after this many steps.
-    * **Default**: `5000`
+  The hard kill-switch. Stops the search to prevent infinite loops or server freezes.
+  * **Default**: `5000`
 
 * **`maxLength(int)`**
-    The maximum allowed length of the final path. Use this to prevent searches for paths that are too long to be useful. A value of `0` means no limit.
-    * **Default**: `0`
+  The maximum path length. Use this to prevent NPCs from trying to calculate a path to the other side of the world map.
+  * **Default**: `0` (No limit)
 
 * **`async(boolean)`**
-    If `true`, the pathfinding calculation runs in a separate thread, which can improve your application's responsiveness.
-    * **Default**: `false`
+  If `true`, calculation happens off the main thread. **Enable this.** Blocking the main thread is 2010 behavior.
+  * **Default**: `false` (Safety first, but please change it)
 
 * **`fallback(boolean)`**
-    If `true` and a path cannot be completed, the algorithm will return the best partial path it found instead of failing completely.
-    * **Default**: `true`
+  If the target is unreachable, return the *closest reachable point* instead of failing. Better to walk halfway than to stand still looking stupid.
+  * **Default**: `true`
 
 ---
 
 ### Algorithm Behavior
-
-These settings directly influence how the pathfinding algorithm calculates the path.
+How the math works.
 
 * **`neighborStrategy(INeighborStrategy)`**
-    Defines the valid moves from any given node. You can specify cardinal directions only, diagonals, or even custom movement patterns.
-    * **Default**: `NeighborStrategies.VERTICAL_AND_HORIZONTAL`
+  Defines valid moves. Do you want boring NES-style movement (Cardinal) or full 3D freedom?
+  * **Default**: `VERTICAL_AND_HORIZONTAL` (Manhattan)
 
 * **`heuristicStrategy(IHeuristicStrategy)`**
-    The formula used to estimate the distance from a node to the final destination. Common choices include Manhattan, Diagonal, and Euclidean distances.
-    * **Default**: `HeuristicStrategies.LINEAR`
+  The formula used to guess the distance. `LINEAR` is accurate. `SQUARED` is faster but slightly dumber.
+  * **Default**: `LINEAR`
 
 * **`heuristicWeights(HeuristicWeights)`**
-    Applies weights to different factors within the heuristic calculation, allowing you to express preferences (e.g., prefer flatter terrain over shorter distances).
-    * **Default**: `HeuristicWeights.DEFAULT_WEIGHTS`
+  The bias. Use this to make the pathfinder hate jumping or love going straight.
+  * **Default**: `DEFAULT_WEIGHTS`
 
 ---
 
-### Environment & Custom Logic
-
-These options define how the pathfinder interacts with your environment and applies custom rules.
+### Environment & Logic
+Where the rubber meets the road.
 
 * **`provider(NavigationPointProvider)`**
-    The core component that connects the pathfinder to your environment. It's responsible for providing information about each position or node.
-    * **Default**: A provider that treats all points as valid.
+  **The Bridge.** This connects Pathetic to your actual game data. If you don't set this, the pathfinder thinks the world is empty.
+  * **Default**: A dummy provider (Everything is walkable).
 
-* **`nodeValidationProcessors(List<NodeValidationProcessor>)`**
-    A list of custom rules that run to determine if a node is valid and can be included in a path (e.g., checking if a position is blocked or inside a restricted zone).
-    * **Default**: Empty list.
+* **`nodeValidationProcessors`**
+  **The Bouncers.** Custom rules to ban nodes (e.g., "Don't walk into lava", "Don't enter private regions").
+  * **Default**: None.
 
-* **`nodeCostProcessors(List<NodeCostProcessor>)`**
-    A list of custom rules that apply additional costs to nodes. This is useful for making certain types of terrain (like swamps or hills) "more expensive" to travel through.
-    * **Default**: Empty list.
+* **`nodeCostProcessors`**
+  **The Taxman.** Makes nodes expensive without blocking them (e.g., "Walking through mud costs double").
+  * **Default**: None.
 
 ---
 
-### Internal Optimizations (Advanced)
+### The Dark Arts (Memory Management)
+These settings control the **Bloom Filters** and **Grid Regions**.
 
-These are low-level parameters that tune the performance and memory usage of the pathfinder's internal data structures.
+**Warning:** Touch these only if you understand probability theory or enjoy `OutOfMemoryError`.
 
 * **`gridCellSize(int)`**
-    The size of grid cells used for the "closed set" optimization, which groups nodes into regions for faster lookups.
-    * **Default**: `12`
+  The world is sliced into chunks (regions). This defines how big those chunks are.
+  * **Default**: `12`
 
 * **`bloomFilterSize(int)`**
-    The size of the Bloom filter used within each grid region. A larger size reduces the chance of false positives but uses more memory.
-    * **Default**: `1000`
+  The size of the bit-array for each region. Larger = fewer collisions, more RAM.
+  * **Default**: `1000`
 
 * **`bloomFilterFpp(double)`**
-    The desired "false positive probability" for the Bloom filter, typically a small value like 0.01 (1%). A lower value requires a larger filter.
-    * **Default**: `0.01`
-
----
-* **Next Step: [Processors & Validators](Processors-and-Validators)**
+  The acceptable "False Positive Probability". Lower = better accuracy, massive memory usage.
+  * **Default**: `0.01` (1%)
