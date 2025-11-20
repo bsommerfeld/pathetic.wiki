@@ -1,108 +1,117 @@
-Pathetic uses a processing "pipeline" to evaluate each potential step in a path. By creating your own **Processors**, you can inject custom logic directly into the pathfinder's decision-making process. This is the primary way to teach the pathfinder about the unique rules of your environment.
+The pathfinder knows math. It calculates the shortest path. But it doesn't know that your "shortest path" goes through a pool of lava or a locked door.
 
-There are two main types of processors:
-* **`NodeValidationProcessor`**: Acts as a gatekeeper, deciding if a move is **allowed** or **disallowed**.
-* **`NodeCostProcessor`**: Acts as a toll booth, adding **extra cost** to a move.
+**Processors** are how you inject game logic into the search pipeline.
+
+There are two types of logic you can inject:
+
+- NodeValidationProcessor **(The Bouncer)**: Decides if a move is allowed. Hard limits.
+
+- NodeCostProcessor **(The Taxman)**: Decides if a move is expensive. Soft preferences.
 
 ---
 
-### `NodeValidationProcessor`
+### The Bouncer
 
-A `NodeValidationProcessor` determines if a node is valid. If **any** validation processor in the pipeline returns `false`, the node is immediately rejected and will not be part of the final path. This is perfect for defining impassable terrain or situational restrictions.
+This is a binary decision. **Yes or No**. If **any** validator in your pipeline says "No", the node is dead. It will strictly not be entered.
 
-#### Example: Creating a Validator
+Use this for: Walls, locked doors, faction territories, or level restrictions.
 
-Imagine a warehouse robot that cannot enter aisles currently occupied by human workers for safety reasons. You could create a validator to enforce this rule:
+#### Example: "Employees Only"
+
+Imagine a robot that cannot enter zones marked as "Restricted".
 
 ```java
-// This validator checks if a warehouse aisle is currently occupied.
-public class OccupiedAisleValidator implements NodeValidationProcessor {
+public class RestrictedZoneValidator implements NodeValidationProcessor {
   @Override
   public boolean isValid(NodeEvaluationContext context) {
-    // Assume you have a way to check the status of a location.
-    Aisle aisle = WarehouseLayout.getAisleAt(context.getCurrentPathPosition());
-    return !aisle.isOccupiedByWorker();
+    // Check the world data for the current position
+    Zone zone = MyGame.getZoneAt(context.getCurrentPathPosition());
+    
+    // If it's restricted, ban this node.
+    return !zone.isRestricted();
   }
 }
 ```
 
 ---
 
-### The `Validators` Utility Class
+### Logic Composition
 
-Writing individual validators is simple, but combining them is where the real power lies. The `Validators` utility class provides factory methods to build complex rules from simple ones using boolean logic.
+Don't write spaghetti code with nested if statements. Use the Validators utility class to compose complex rules.
 
-* **`Validators.allOf(...)`**: Succeeds only if **all** child validators succeed (AND logic).
-* **`Validators.anyOf(...)`**: Succeeds if **at least one** child validator succeeds (OR logic).
-* **`Validators.noneOf(...)`**: Succeeds only if **all** child validators fail (NOR logic).
-* **`Validators.not(...)`**: Inverts the result of a single validator (NOT logic).
+- Validators.allOf(...): **AND**. All must be true.
 
-#### Example: Combining Validators
+- Validators.anyOf(...): **OR**. At least one must be true.
 
-Let's create a rule for a warehouse robot where an aisle is only valid if it is wide enough for the robot to pass AND is not currently occupied by a worker.
+- Validators.noneOf(...): **NOR**. All must be false.
+
+- Validators.not(...): **NOT**. Invert the result.
 
 ```java
-// Assume we have an AisleWidthValidator that checks if an aisle is wide enough.
-NodeValidationProcessor isWideEnough = new AisleWidthValidator();
-NodeValidationProcessor isNotOccupied = new OccupiedAisleValidator();
+NodeValidationProcessor doorIsOpen = new OpenDoorValidator();
+NodeValidationProcessor hasKey = new KeyInventoryValidator();
 
-// Combine them: The aisle must be wide enough AND not occupied.
-NodeValidationProcessor combinedRule = Validators.allOf(isWideEnough, isNotOccupied);
-
-// You would then pass `combinedRule` to the pathfinder configuration.
+// Logic: You can pass if the door is open OR if you have the key.
+NodeValidationProcessor canEnter = Validators.anyOf(doorIsOpen, hasKey);
 ```
 
 ---
 
-### `NodeCostProcessor`
+### The Taxman
 
-A `NodeCostProcessor ` adds extra cost to a move without outright forbidding it. This allows you to influence the pathfinder's preferences. For example, you can make a warehouse robot prefer main corridors over busy operational zones by making the busy zones more "expensive" to travel through. The costs from all processors are added together.
+This influences the path without blocking it. It adds Virtual Cost to a node. The pathfinder will try to avoid expensive nodes, unless the detour is even more expensive.
 
-#### Example: Creating a Cost Processor
+Use this for: Mud, water, hills, or "dangerous" areas.
 
-This processor adds a small cost for moving through a "HighTrafficZone", making the robot prefer quieter routes when available.
+#### Example: Avoiding High Traffic
+
+Prefer quiet routes, but take the highway if the quiet route takes 10 minutes longer.
 
 ```java
-// This processor makes high-traffic zones less desirable.
-public class HighTrafficZoneCostProcessor implements NodeCostProcessor {
+public class TrafficCostProcessor implements NodeCostProcessor {
   @Override
   public Cost calculateCostContribution(NodeEvaluationContext context) {
-    ZoneType zone = WarehouseLayout.getZoneTypeAt(context.getCurrentPathPosition());
-    if (zone == ZoneType.HIGH_TRAFFIC) {
-      // Add 5 extra cost units for moving through a busy zone.
-      return Cost.of(5.0);
+    Zone zone = MyGame.getZoneAt(context.getCurrentPathPosition());
+    
+    if (zone.isHighTraffic()) {
+        // Moving here costs 5x as much as normal movement.
+        // The robot will avoid this unless it saves significant time.
+        return Cost.of(5.0);
     }
-    // Otherwise, add no extra cost.
+    
     return Cost.ZERO;
   }
 }
 ```
 ---
 
-### Understanding Context
+### Read the Room
 
-All processors receive a `NodeEvaluationContext` object. This object is your window into the current state of the search, providing access to:
+Every processor gets a context object. This is your intel.
 
-* **`getCurrentPathPosition()`**: The node currently being evaluated.
-* **`getPreviousPathPosition()`**: The node from which we are moving.
-* **Costs**: Access to the path cost so far (`g-cost`) and the estimated remaining cost (`h-cost`).
-* **`getSearchContext()`**: Access to the global context for the entire search operation, including the start/end nodes and the shared data map.
+- getCurrentPathPosition(): Where are we right now?
+
+- getPreviousPathPosition(): Where did we come from? (Useful for detecting steep turns).
+
+- getSearchContext(): Access global data (Start, Target, User Data).
 
 ---
 
-### Putting It All Together
+### Putting it all together
 
-Finally, you register your custom processors in the `PathfinderConfiguration`:
+Inject your logic in the configuration.
 
 ```java
-    NodeValidationProcessor myValidationRule = ...
-    NodeCostProcessor myCostRule = ...
-
-    PathfinderConfiguration config = PathfinderConfiguration.builder()
-        .nodeValidationProcessors(List.of(myValidationRule))
-        .nodeCostProcessors(List.of(myCostRule))
-        .build();
+PathfinderConfiguration config = PathfinderConfiguration.builder()
+    // Bouncers
+    .nodeValidationProcessors(List.of(
+        new RestrictedZoneValidator(),
+        Validators.not(new LavaValidator())
+    ))
+    // Taxmen
+    .nodeCostProcessors(List.of(
+        new TrafficCostProcessor(),
+        new MudCostProcessor()
+    ))
+    .build();
 ```
-
----
-- **Next Step: [NavigationPointProvider & NavigationPoint](NavigationPointProvider-and-NavigationPoint)**
