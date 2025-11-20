@@ -1,50 +1,41 @@
 ## PathfinderFactory and AStarPathfinderFactory
 
-The `PathfinderFactory` is the entry point for creating a `Pathfinder` instance. It follows the factory design pattern, which decouples your code from the specific pathfinding algorithm being used.
+The entry point. We use a standard **Factory Pattern** so you don't have to glue your code directly to the implementation.
 
-This allows you to select an algorithm (like A*) and instantiate it without tying your code directly to that algorithm's implementation.
-
----
-
-### The `PathfinderFactory` Interface
-
-The `PathfinderFactory` is an interface that defines a standard contract for creating pathfinders. Any class that implements this interface will provide one or more methods to get a ready-to-use `Pathfinder` object.
-
-Its primary methods are:
-* **`createPathfinder()`**: Creates a pathfinder with a default, sensible configuration.
-* **`createPathfinder(PathfinderConfiguration)`**: Creates a pathfinder with your own custom configuration, giving you full control over its behavior.
-* **`createPathfinder(PathfinderConfiguration, PathfinderInitializer)`**: An advanced method that allows for post-creation setup using an initializer.
+This abstracts the engine away. If we ever decide to add a different algorithm (or if you write your own), you won't have to rewrite your entire codebase. You're welcome.
 
 ---
 
-### `AStarPathfinderFactory`: The A* Implementation
+### The Methods
 
-The `AStarPathfinderFactory` is the concrete implementation used to create an **A\*** pathfinder. You'll use this class whenever you want to perform a search using the A* algorithm.
+The interface is simple. Pick your poison:
 
-#### Usage Example
+- `createPathfinder()` The "I trust you" option. Creates an engine with sensible defaults. Good for 99% of use cases.
 
-Here is how you use the factory to get a pathfinder instance:
+- `createPathfinder(PathfinderConfiguration)` The "Control Freak" option. Inject your own custom configuration to fine-tune performance or break physics.
+
+- `createPathfinder(PathfinderConfiguration, PathfinderInitializer)` The "Deep Integration" option. Used for complex post-creation setup. You probably don't need this.
+
+---
+
+### `AStarPathfinderFactory`
+
+Currently, Pathetic provides **A***. Why? Because it's the best. If you want Dijkstra, go read a history book.
+
+#### Usage
 
 ```java
-// 1. Instantiate the factory for the desired algorithm (A* in this case).
-PathfinderFactory aStarFactory = new AStarPathfinderFactory();
+// 1. Get the factory
+PathfinderFactory factory = new AStarPathfinderFactory();
 
-// 2. Create a pathfinder with default settings.
-Pathfinder defaultPathfinder = aStarFactory.createPathfinder();
+// Option A: Vanilla (Fast & Simple)
+Pathfinder simple = factory.createPathfinder();
 
-// 3. Or, create a pathfinder with a custom configuration for advanced control.
+// Option B: Custom (For edge cases)
 PathfinderConfiguration customConfig = PathfinderConfiguration.builder()
-        .maxLength(500)
-        .neighborStrategy(NeighborStrategies.VERTICAL_AND_HORIZONTAL)
+        .maxLength(500) // Don't search forever
+        .neighborStrategy(NeighborStrategies.VERTICAL_AND_HORIZONTAL) // No diagonals
         .build();
 
-Pathfinder customPathfinder = aStarFactory.createPathfinder(customConfig);
-
-// Now you can use the pathfinder instance to find paths.
-// e.g. customPathfinder.findPath(start, end);
+Pathfinder custom = factory.createPathfinder(customConfig);
 ```
-
-By using the factory, you can easily swap out `AStarPathfinderFactory` for another implementation (like `DijkstraPathfinderFactory`, if it existed) without changing the rest of your code.
-
----
-* **Next Step: [PathfinderConfiguration](PathfinderConfiguration)**
