@@ -44,12 +44,12 @@ private static Pathfinder constructPathfinder() {
 ### The Guts (Deep Dives)
 We broke the components down so you can read only what you broke.
 
-PathfinderFactory– The entry point. Spawns the engine.
+- PathfinderFactory – The entry point. Spawns the engine.
 
-Heuristics– Math that guesses the distance. Tweak this if your paths look drunk.
+- Heuristics – Math that guesses the distance. Tweak this if your paths look drunk.
 
-ProcessorsThe logic pipeline. Add costs (mud is slow) or validation (lava is bad).
+- ProcessorsThe logic pipeline. Add costs (mud is slow) or validation (lava is bad).
 
-Neighbor Strategies – Defines how entities move (Manhattan vs. Diagonal).
+- Neighbor Strategies – Defines how entities move (Manhattan vs. Diagonal).
 
-Providers – Connects the library to your actual world data.
+- Providers – Connects the library to your actual world data.
