@@ -1,13 +1,14 @@
 [![Maven Central](https://img.shields.io/maven-central/v/de.bsommerfeld.pathetic/api.svg?label=Maven%20Central)](https://central.sonatype.com/search?q=de.bsommerfeld.pathetic)
 
-We recommend using a build tool to add Pathetic to your project. This guide provides instructions for Maven and Gradle.
-Pathetic is now officially published to Maven Central (since version `5.4.0`).
+If you are still manually dragging JAR files into your project folder in 2025, this library can't save you. For civilized developers, Pathetic is available on **Maven Central**.
+
+No custom repositories required. Just plug it in.
 
 ---
 
 ## Maven
 
-Add the dependencies directly to your `pom.xml`. No additional repositories are required — Maven Central is included by default.
+XML is pain, but at least the integration is simple.
 
 ```xml
 <dependencies>
@@ -28,7 +29,9 @@ Add the dependencies directly to your `pom.xml`. No additional repositories are 
 
 ## Gradle
 
-Add the dependencies to your module's `build.gradle` (Groovy DSL):
+For the cool kids.
+
+**Groovy DSL:**
 
 ```gradle
 dependencies {
@@ -37,7 +40,7 @@ dependencies {
 }
 ```
 
-Or with Kotlin DSL (`build.gradle.kts`):
+**Kotlin DSL:**
 
 ```kotlin
 dependencies {
@@ -46,5 +49,5 @@ dependencies {
 }
 ```
 
-> [!TIP]
-> Use `5.4.0` or check [Maven Central](https://central.sonatype.com/search?q=de.bsommerfeld.pathetic) for the latest version.
+> [!IMPORTANT]
+> Check the badge above for the latest version. We fix things faster than you can report them.
