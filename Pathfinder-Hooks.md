@@ -1,51 +1,56 @@
-Separate from the processor pipeline, Pathetic provides a `PathfinderHook` system for **observing** the pathfinding process in real-time.
+Separate from the logic pipeline, Pathetic provides a system for observing the search in real-time.
 
-Unlike `Processors`, which modify the outcome of the search by adding costs or invalidating nodes, hooks are listeners. They are called on every single step of the algorithm but cannot directly influence the final path.
+Unlike Processors, which actually do work (like calculating costs or blocking nodes), Hooks are just spectators. They sit in the stands, watch the algorithm run, and report back. They cannot change the path.
 
 ---
 ### When to Use a Hook
 
-Hooks are ideal for tasks that need to monitor the search as it happens, such as:
+Hooks run **frequently**. Use them for diagnostics, not game logic.
 
-* **Visualizing the Search**: The primary use case. You can use a hook to render the algorithm's progress, showing which nodes are being explored in your UI.
-* **Reporting Progress**: Updating a loading bar or status message (e.g., "Checked 1,000 nodes...").
-* **Collecting Metrics**: Gathering detailed statistics on the search for debugging or performance analysis.
-* **Advanced Cancellation**: Implementing complex logic to abort a search based on external events.
+- Visualization: The #1 use case. Draw particles in your game world to show exactly which nodes A* is exploring. Great for debugging why your NPC is acting drunk.
+
+- Metrics: Count how many nodes were visited to find a path.
+
+- Sanity Checks: Log progress if a search takes suspiciously long.
+
+[!WARNING] Performance Impact: Hooks are executed for every single step of the algorithm. If your hook does heavy math or I/O (like database calls), your pathfinding speed will drop to zero. Keep it lightweight.
 
 ---
-### How to Use Hooks
+### Implementation
 
-#### 1. Implement the `PathfinderHook` Interface
-First, create a class that implements `PathfinderHook`. The `onPathfindingStep` method will be executed for each node the algorithm evaluates.
+#### 1. The Listener
+
+Create a class that implements PathfinderHook. The onPathfindingStep method fires every time the algorithm expands a node.
 
 ```java
-    // A simple hook that logs the search progress every 100 steps.
-    public class ProgressLoggingHook implements PathfinderHook {
-        private int stepCount = 0;
+public class DebugParticleHook implements PathfinderHook {
 
-        @Override
-        public void onPathfindingStep(PathfindingContext context) {
-            stepCount++;
-            if (stepCount % 100 == 0) {
-                System.out.println(
-                    "Pathfinder at depth " + context.getDepth() +
-                    " after " + stepCount + " steps."
-                );
-            }
-        }
+    @Override
+    public void onPathfindingStep(PathfindingContext context) {
+        // Get the position currently being looked at
+        PathPosition pos = context.getPosition();
+        int depth = context.getDepth().getValue();
+        
+        // Pseudocode: Spawn a particle in your game world
+        // MyGame.spawnParticle(pos.getX(), pos.getY(), pos.getZ(), Color.RED);
+        
+        // Or just log it (RIP your console)
+        // System.out.println("Checking: " + pos);
     }
+}
 ```
 
-#### 2. Register the Hook
-After you create your `Pathfinder` instance, register your hook with it. The hook will then be active for all subsequent `findPath` calls on that instance.
+#### 2. The Registration
+
+Attach the hook to the engine. You can register multiple hooks if you want.
 
 ```java
-    // After creating your pathfinder...
-    Pathfinder pathfinder = myFactory.createPathfinder(config);
-    pathfinder.registerPathfindingHook(new ProgressLoggingHook());
+// 1. Create the engine
+Pathfinder pathfinder = myFactory.createPathfinder(config);
 
-    // Now, when you call findPath(), the hook will fire on each step.
-    pathfinder.findPath(start, end);
+// 2. Attach the spy
+pathfinder.registerPathfindingHook(new DebugParticleHook());
+
+// 3. Run the search (The hook will fire hundreds/thousands of times now)
+pathfinder.findPath(start, end);
 ```
-
-* **Next Step: [Pathfinder](Pathfinder)**
