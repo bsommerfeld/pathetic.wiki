@@ -1,18 +1,23 @@
-# Welcome to the Pathetic Wiki!
+# Welcome to the Holy Scripture
 
-This wiki is the central documentation hub for **Pathetic**.
+Congratulations. You’ve realized that reading the manual is faster than debugging race conditions at 3 AM. This wiki is the central knowledge hub for Pathetic.
 
-## Getting Started
+## Salvation starts here
+Most of you will skip this and just copy-paste code. We know. That’s why we made it easy.
 
-To begin using the library, here are the most important pages:
+[Installation](Installation) – How to inject pure performance into your bloated pom.xml or build.gradle.
 
-* **[Installation](Installation)**: Learn how to add Pathetic to your Maven or Gradle project.
-* **[Quick Start Guide](Quick-Start-Guide)**: See a minimal, working code example to understand the basics.
+[Quick Start Guide](Quick-Start-Guide) – The "I don't want to learn, I just want it to work" copy-paste template.
 
-## Requirements
-
-Java 8 and above
+### Requirements
+**Java 8 or higher.** If you are running a version older than Java 8, this library isn't your problem — your life choices are.
 
 ---
 
-Use the sidebar to explore all other documentation topics, including advanced guides and core concepts.
+For Javadocs: [docs.pathetic.site/](https://docs.pathetic.site/)
+
+--- 
+
+### Navigation for the lost
+
+Use the sidebar on the right (or the hamburger menu if you're coding on a phone like a psychopath) to explore advanced guides, core concepts, and other things you’ll eventually need when your "simple" implementation breaks.
