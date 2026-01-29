@@ -13,27 +13,22 @@ The main event.
 
 ```java
 // Fire and forget
-CompletionStage<PathfinderResult> future = pathfinder.findPath(start, target, myContext);
+PathfindingSearch search = pathfinder.findPath(start, target, myContext);
 
-future.thenAccept(result -> {
+search.ifPresent(result -> {
     // This runs when the math is done.
-    if (result.successful()) {
-        moveEntity(result.getPath());
-    }
-});
+    moveEntity(result.getPath());
+}).orElse(result -> printFailure(result)); // A path has not been found.
 ```
 
 ---
-### Controlling the Chaos
+### Monitoring the Chaos
 
-Sometimes you need to stop the car or see what the driver is doing.
+Sometimes you need to see what the driver is doing.
 
 * `registerPathfindingHook(hook)`: **The Spy.** Attaches a listener that triggers on every single step of the algorithm.
   * Use case: Drawing debug particles in-game to visualize the search.
   * Warning: This slows things down. Don't leave it on in production unless you hate performance.
-
-* `abort()`: **The Kill Switch.** Requests ALL currently running searches on this Pathfinder instance to stop immediately.
-  * Note: This is cooperative. The threads will stop as soon as they finish their current node
 
 ---
 ### Lifecycle
@@ -47,5 +42,3 @@ How to use this class without hurting yourself:
 3. Fire it: Call findPath(...).
 
 4. Wait for it: Handle the PathfinderResult in the callback.
-
-5. Kill it (Optional): Call abort() if the server is shutting down or the plugin is reloading.
