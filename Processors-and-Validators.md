@@ -4,9 +4,9 @@ The pathfinder knows math. It calculates the shortest path. But it doesn't know 
 
 There are two types of logic you can inject:
 
-- NodeValidationProcessor **(The Bouncer)**: Decides if a move is allowed. Hard limits.
+- ValidationProcessor **(The Bouncer)**: Decides if a move is allowed. Hard limits.
 
-- NodeCostProcessor **(The Taxman)**: Decides if a move is expensive. Soft preferences.
+- CostProcessor **(The Taxman)**: Decides if a move is expensive. Soft preferences.
 
 ---
 
@@ -21,9 +21,9 @@ Use this for: Walls, locked doors, faction territories, or level restrictions.
 Imagine a robot that cannot enter zones marked as "Restricted".
 
 ```java
-public class RestrictedZoneValidator implements NodeValidationProcessor {
+public class RestrictedZoneValidator implements ValidationProcessor {
   @Override
-  public boolean isValid(NodeEvaluationContext context) {
+  public boolean isValid(EvaluationContext context) {
     // Check the world data for the current position
     Zone zone = MyGame.getZoneAt(context.getCurrentPathPosition());
     
@@ -68,9 +68,9 @@ Use this for: Mud, water, hills, or "dangerous" areas.
 Prefer quiet routes, but take the highway if the quiet route takes 10 minutes longer.
 
 ```java
-public class TrafficCostProcessor implements NodeCostProcessor {
+public class TrafficCostProcessor implements CostProcessor {
   @Override
-  public Cost calculateCostContribution(NodeEvaluationContext context) {
+  public Cost calculateCostContribution(EvaluationContext context) {
     Zone zone = MyGame.getZoneAt(context.getCurrentPathPosition());
     
     if (zone.isHighTraffic()) {
@@ -104,12 +104,12 @@ Inject your logic in the configuration.
 ```java
 PathfinderConfiguration config = PathfinderConfiguration.builder()
     // Bouncers
-    .nodeValidationProcessors(List.of(
+    .validationProcessors(List.of(
         new RestrictedZoneValidator(),
         Validators.not(new LavaValidator())
     ))
     // Taxmen
-    .nodeCostProcessors(List.of(
+    .costProcessors(List.of(
         new TrafficCostProcessor(),
         new MudCostProcessor()
     ))
