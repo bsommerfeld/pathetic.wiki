@@ -1,45 +1,35 @@
-**The Anatomy of Success (and Your Failure)**
+Stop thinking in blocking calls. We didn't build this library for you to sit around waiting for a return value like it's 1995. `PathfindingSearch` is an asynchronous handle — a promise that the engine will deliver results while your server actually does something useful.
 
-This interface utilizes fluent API chaining. Why? Because we don't want to see your hideous `if (result.successful())` blocks. This is Java, not your first "Hello World" assignment.
+### The Anatomy of Success (and Your Failure)
 
-**1.** `.ifPresent(Consumer<PathfinderResult> callback)`
+We use fluent API chaining because your code should read like a story, not a stack of nested `if` statements.
 
-This is the "Happy Path." If Pathetic actually found a way through your poorly optimized map, this callback fires.
+**1. `.ifPresent(Consumer<PathfinderResult> callback)`** The "Happy Path." If Pathetic found a way through your map, this fires.
+* **What you get:** A `PathfinderResult` containing the node list.
+* **When it happens:** On a successful path find or a valid fallback.
 
-**What you get:** A PathfinderResult.
+**2. `.orElse(Consumer<PathfinderResult> callback)`** Reality check. Sometimes there is no path because you’ve boxed your NPCs into a corner.
+* **When it fires:** Max length reached, iteration limits hit, or the destination is physically unreachable.
 
-**When it happens:** When a path is found or a fallback exists.
-
-**2.** `.orElse(Consumer<PathfinderResult> callback)`
-
-Reality hurts. Sometimes there is no path from A to B because you spawned your NPCs inside a bedrock wall.
-
-**When it fires:** max length reached, iteration limit reached, or the path is simply physically impossible.
-
-**Pro-Tip:** Use this to tell your NPCs to give up instead of running in circles like headless chickens.
-
-**3.** `.exceptionally(Function<Throwable, PathfinderResult> callback)`
-
-If your own code inside a Processor explodes or reality collapses, this catches the shrapnel.
-
-**Note:** Manually calling `abort()` also triggers this block with a `CancellationException`. Why? Because aborting is a failure of your plan. Deal with it.
+**3. `.exceptionally(Function<Throwable, PathfinderResult> callback)`** The safety net. If your custom logic explodes or the engine is interrupted, this catches the shrapnel.
+* **Note:** Calling `abort()` triggers this with a `CancellationException`. Aborting a search is an intentional failure; handle it here.
 
 ---
 
-**An Example for the Code-Lazy**
+### Implementation for the Pragmatic
 
 ```java
 pathfinder.findPath(start, goal, context)
     .ifPresent(result -> {
-        // Path is here. Move your NPC before it grows moss.
+        // Path found. Move the entity.
         moveEntity(result.path());
     })
     .orElse(result -> {
-        // Pathfinding failed. Likely your fault.
-        log.warn("Pathfinding pathetic state: " + result.state());
+        // Search failed. Check the state to see why.
+        log.warn("Pathfinding failed with state: " + result.state());
     })
     .exceptionally(ex -> {
-        // Something went horribly wrong. 
+        // Something broke. Probably your Processor.
         ex.printStackTrace();
         return null; 
     });
@@ -47,16 +37,14 @@ pathfinder.findPath(start, goal, context)
 
 ---
 
-`.abort()` – **The "Mercy Kill" Button**
+### .abort() – The "Mercy Kill" Button
 
-Sometimes you realize mid-calculation that the destination no longer exists (maybe your NPC just got deleted by a Creeper).
+If a target dies, a player teleports, or the world simply ends, calculating the rest of the path is a pathetic waste of cycles. 
 
-* Call `abort()`.
+* **Action:** Call `abort()` to kill the operation immediately.
+* **Outcome:** The operation terminates, freeing up the engine's focus for something that actually matters.
+* **Return:** Returns `true` if we strangled the task in time. If it already finished, you get `false`. You were too slow.
 
-* The current operation will end exceptionally.
+### Why not just use CompletableFuture?
 
-* It returns `true` if we strangled the task in time. If it already finished, we return `false` — you were too slow.
-
-**Why is this better than a Future?**
-
-Because we maintain control. A standard Java `CompletableFuture` is like a dog off its leash. `PathfindingSearch` is a precision weapon. We’ve optimized the error handling and state transitions to ensure zero unnecessary objects are allocated, as long as you play by the rules.
+A `CompletableFuture` is a generic tool for people who like bloated overhead. `PathfindingSearch` is a specialized weapon. We've stripped out the garbage to ensure zero unnecessary object allocations during state transitions. We don't just "calculate" paths; we manage the lifecycle of the search to protect your hardware from your own ambition.
