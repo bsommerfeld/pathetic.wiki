@@ -23,6 +23,7 @@
 * [Neighbor Strategies](Neighbor-Strategies)
 * [Environment Context](Environment-Context)
 * [Path Position](Path-Position)
+* [PathfindingSearch](PathfindingSearch)
 
 ---
 
