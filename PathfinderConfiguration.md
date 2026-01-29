@@ -17,8 +17,9 @@ PathfinderConfiguration config = PathfinderConfiguration.builder()
         
         // Logic
         .provider(new NavigationPointProviderImpl())
-        .nodeCostProcessors(List.of(new BasicCostProcessor()))
-        .nodeValidationProcessors(List.of(Validators.not(new BasicValidator())))
+        .pathfindingHooks(List.of(new DebugPathfindingHook))
+        .costProcessors(List.of(new BasicCostProcessor()))
+        .validationProcessors(List.of(Validators.not(new BasicValidator())))
         .build();
 ```
 
@@ -69,11 +70,16 @@ Where the rubber meets the road.
   **The Bridge.** This connects Pathetic to your actual game data. If you don't set this, the pathfinder thinks the world is empty.
   * **Default**: A dummy provider (Everything is walkable).
 
-* **`nodeValidationProcessors`**
+* **`pathfindingHooks`**
+  **The Spy.** Attaches a listener that triggers on every single step of the algorithm.
+  * Use case: Drawing debug particles in-game to visualize the search.
+  * Warning: This slows things down. Don't leave it on in production unless you hate performance.
+
+* **`validationProcessors`**
   **The Bouncers.** Custom rules to ban nodes (e.g., "Don't walk into lava", "Don't enter private regions").
   * **Default**: None.
 
-* **`nodeCostProcessors`**
+* **`costProcessors`**
   **The Taxman.** Makes nodes expensive without blocking them (e.g., "Walking through mud costs double").
   * **Default**: None.
 
