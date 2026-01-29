@@ -22,23 +22,12 @@ search.ifPresent(result -> {
 ```
 
 ---
-### Monitoring the Chaos
-
-Sometimes you need to see what the driver is doing.
-
-* `registerPathfindingHook(hook)`: **The Spy.** Attaches a listener that triggers on every single step of the algorithm.
-  * Use case: Drawing debug particles in-game to visualize the search.
-  * Warning: This slows things down. Don't leave it on in production unless you hate performance.
-
----
 ### Lifecycle
 
 How to use this class without hurting yourself:
 
 1. Build it: Get an instance from the PathfinderFactory. Keep this instance; don't create a new one for every path.
 
-2. Hook it (Optional): Register debug hooks if you are testing.
+2. Fire it: Call findPath(...).
 
-3. Fire it: Call findPath(...).
-
-4. Wait for it: Handle the PathfinderResult in the callback.
+3. Wait for it: Handle the PathfinderResult in the callback.
