@@ -30,11 +30,14 @@ private static Pathfinder constructPathfinder() {
             .neighborStrategy(NeighborStrategies.DIAGONAL_3D) // Enable diagonal movement.
             
             // Logic Injection
-            .nodeCostProcessors(List.of(new BasicCostProcessor())) // Add custom terrain costs (mud, water).
-            .nodeValidationProcessors(List.of(Validators.not(new BasicValidator()))) // Custom rules for "is this block safe?"
+            .costProcessors(List.of(new BasicCostProcessor())) // Add custom terrain costs (mud, water).
+            .validationProcessors(List.of(Validators.not(new BasicValidator()))) // Custom rules for "is this block safe?"
             
             // The World Connection
             .provider(new NavigationPointProviderImpl()) // How the engine sees your data.
+
+            // Monitoring
+            .pathfindingHooks(List.of(new CustomPathfindingHook())
             .build();
 
     return pathfinderFactory.createPathfinder(pathfinderConfiguration, pathfinderInitializer);
