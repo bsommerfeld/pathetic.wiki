@@ -10,9 +10,10 @@ We use fluent API chaining because your code should read like a story, not a sta
 
 **2. `.orElse(Consumer<PathfinderResult> callback)`** Reality check. Sometimes there is no path because you’ve boxed your NPCs into a corner.
 * **When it fires:** Max length reached, iteration limits hit, or the destination is physically unreachable.
+* **Note:** Calling `abort()` triggers this. Aborting a search is an intentional failure; handle it here.
+
 
 **3. `.exceptionally(Function<Throwable, PathfinderResult> callback)`** The safety net. If your custom logic explodes or the engine is interrupted, this catches the shrapnel.
-* **Note:** Calling `abort()` triggers this with a `CancellationException`. Aborting a search is an intentional failure; handle it here.
 
 ---
 
@@ -41,9 +42,8 @@ pathfinder.findPath(start, goal, context)
 
 If a target dies, a player teleports, or the world simply ends, calculating the rest of the path is a pathetic waste of cycles. 
 
-* **Action:** Call `abort()` to kill the operation immediately.
+* **Action:** Call `abort()` to kill the operation cooperative.
 * **Outcome:** The operation terminates, freeing up the engine's focus for something that actually matters.
-* **Return:** Returns `true` if we strangled the task in time. If it already finished, you get `false`. You were too slow.
 
 ### Why not just use CompletableFuture?
 
