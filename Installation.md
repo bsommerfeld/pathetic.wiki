@@ -15,12 +15,12 @@ XML is pain, but at least the integration is simple.
     <dependency>
         <groupId>de.bsommerfeld.pathetic</groupId>
         <artifactId>engine</artifactId>
-        <version>5.4.0</version>
+        <version>5.4.5</version>
     </dependency>
     <dependency>
         <groupId>de.bsommerfeld.pathetic</groupId>
         <artifactId>api</artifactId>
-        <version>5.4.0</version>
+        <version>5.4.5</version>
     </dependency>
 </dependencies>
 ```
@@ -35,8 +35,8 @@ For the cool kids.
 
 ```gradle
 dependencies {
-    implementation 'de.bsommerfeld.pathetic:engine:5.4.0'
-    implementation 'de.bsommerfeld.pathetic:api:5.4.0'
+    implementation 'de.bsommerfeld.pathetic:engine:5.4.5'
+    implementation 'de.bsommerfeld.pathetic:api:5.4.5'
 }
 ```
 
@@ -44,8 +44,8 @@ dependencies {
 
 ```kotlin
 dependencies {
-    implementation("de.bsommerfeld.pathetic:engine:5.4.0")
-    implementation("de.bsommerfeld.pathetic:api:5.4.0")
+    implementation("de.bsommerfeld.pathetic:engine:5.4.5")
+    implementation("de.bsommerfeld.pathetic:api:5.4.5")
 }
 ```
 
