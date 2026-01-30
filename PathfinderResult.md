@@ -21,6 +21,7 @@ pathfindingResult.ifPresent(result -> {
 
     Path path = result.getPath();
     moveEntity(path);
+
 }).orElse(result -> {
 
     // 3. Total Failure
