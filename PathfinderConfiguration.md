@@ -101,3 +101,10 @@ These settings control the **Bloom Filters** and **Grid Regions**.
 * **`bloomFilterFpp(double)`**
   The acceptable "False Positive Probability". Lower = better accuracy, massive memory usage.
   * **Default**: `0.01` (1%)
+
+---
+
+### The camera (Monitoring)
+In order to monitor the current pathfinding operation (for debugging purposes for example) you can register hooks to the PathfinderConfiguration.
+
+* **`pathfindingHooks(List<PathfindingHook>)`**
