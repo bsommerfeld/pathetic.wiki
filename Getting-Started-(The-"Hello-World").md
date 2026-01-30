@@ -32,16 +32,10 @@ PathPosition target = new PathPosition(10, 5, 20);
 
 // 5. Fire and forget (Async)
 // Note: In a real scenario, pass your EnvironmentContext here.
-pathfinder.findPath(start, target).thenAccept(result -> {
-    
-    if (result.successful()) {
-        System.out.println("Easy. Path length: " + result.getPath().size());
-        // Do movement logic here
-    } else {
-        System.err.println("Path failed. Reason: " + result.state());
-    }
-    
-});
+pathfinder.findPath(start, target).ifPresent(result -> {
+    System.out.println("Easy. Path length: " + result.getPath().size());
+    // Do movement logic here
+}).orElse(result -> System.err.println("Path failed. Reason: " + result.state()));
 ```
 
 **That's it.** You are now navigating a 3D grid. If you actually have walls, water, or physics, go read the Providers page.
