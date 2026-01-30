@@ -33,7 +33,7 @@ public class VisualizationHook implements PathfinderHook {
 }
 
 // The Trojan Horse
-public class HookHolderProcessor implements NodeValidationProcessor {
+public class HookHolderProcessor implements ValidationProcessor {
     public final PathfinderHook hook;
 
     public HookHolderProcessor(PathfinderHook hook) {
@@ -41,7 +41,7 @@ public class HookHolderProcessor implements NodeValidationProcessor {
     }
 
     @Override
-    public boolean isValid(NodeEvaluationContext context) {
+    public boolean isValid(EvaluationContext context) {
         // Pass through. We aren't here to validate, we are here to smuggle.
         return true;
     }
