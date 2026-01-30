@@ -1,4 +1,4 @@
-So you fired off a request. Now the CompletionStage has finished. This object tells you if you reached the destination or if you just hit a wall.
+So you fired off a request. Now the PathfindingSearch has finished. This object tells you if you reached the destination or if you just hit a wall.
 
 ---
 
@@ -7,26 +7,25 @@ So you fired off a request. Now the CompletionStage has finished. This object te
 Don't just blindly assume success. Always check the PathState.
 
 ```java
-pathfindingResult.thenAccept(result -> {
+pathfindingResult.ifPresent(result -> {
     
     // 1. The Happy Path
     if (result.successful()) {
-        Path path = result.getPath();
         System.out.println("Success. Length: " + path.length());
-        moveEntity(path);
-        return;
     }
 
     // 2. The "Participation Trophy" (Fallback)
     if (result.hasFallenBack()) {
-        Path partialPath = result.getPath();
         System.out.println("Couldn't reach target, but here is the closest point.");
-        moveEntity(partialPath);
-        return;
     }
+
+    Path path = result.getPath();
+    moveEntity(path);
+}).orElse(result -> {
 
     // 3. Total Failure
     System.err.println("Gave up. Reason: " + result.state());
+
 });
 ```
 
