@@ -37,9 +37,9 @@ public class DroneContext implements EnvironmentContext {
 You can access this context inside any Processor or Provider. The Catch: Since the interface is generic, you have to cast it. It's Java. Deal with it.
 
 ```java
-public class SecurityDoorValidator implements NodeValidationProcessor {
+public class SecurityDoorValidator implements ValidationProcessor {
     @Override
-    public boolean isValid(NodeEvaluationContext context) {
+    public boolean isValid(EvaluationContext context) {
         // 1. Unwrap the payload
         EnvironmentContext payload = context.getEnvironmentContext();
 
