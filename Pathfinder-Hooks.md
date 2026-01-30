@@ -45,11 +45,11 @@ public class DebugParticleHook implements PathfinderHook {
 Attach the hook to the engine. You can register multiple hooks if you want.
 
 ```java
-// 1. Create the engine
-Pathfinder pathfinder = myFactory.createPathfinder(config);
+// 1. Attach the spy
+PathfinderConfiguration.builder().pathfindingHooks(List.of(new DebugParticleHook()).build();
 
-// 2. Attach the spy
-pathfinder.registerPathfindingHook(new DebugParticleHook());
+// 2. Create the engine
+Pathfinder pathfinder = myFactory.createPathfinder(config);
 
 // 3. Run the search (The hook will fire hundreds/thousands of times now)
 pathfinder.findPath(start, end);
